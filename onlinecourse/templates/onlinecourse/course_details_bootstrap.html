@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>{{ course.name }} | Learning studio</title>
+<style>
+body{font:17px/1.5 system-ui;background:#edf2f8;color:#152845;margin:0}
+header{background:#142d4b;color:white;padding:20px 10%}
+main{max-width:900px;margin:30px auto}article{background:white;padding:16px 26px;margin:16px 0;border-radius:12px}
+button,.button{display:inline-block;background:#175bb9;color:white;padding:12px 20px;border:0;border-radius:7px;font:inherit;text-decoration:none}
+h2,h3{margin:4px 0 10px}label{display:block;margin:8px} .success{color:#076148}.error{color:#a32036}
+</style>
+<header>Learning studio &nbsp; / &nbsp; {{ course.name }} <span style="float:right">{{ user.username }}</span></header>
+<main>{% block content %}
+<h1>{{ course.name }}</h1>
+{% for lesson in course.lesson_set.all %}<article><h2>{{ lesson.title }}</h2>{{ lesson.content }}</article>{% endfor %}
+{% if user.is_authenticated %}
+<details><summary class="button">Start Exam</summary>
+<form action="{% url 'onlinecourse:submit' course.id %}" method="post">{% csrf_token %}
+{% for question in course.question_set.all %}
+<article><h3>{{ forloop.counter }}. {{ question.question_text }}</h3>
+{% for choice in question.choice_set.all %}
+<label><input type="checkbox" name="choice" value="{{ choice.id }}"> {{ choice.choice_text }}</label>
+{% endfor %}</article>{% endfor %}
+<button type="submit">Submit Exam</button></form></details>
+{% else %}<a href="{% url 'onlinecourse:login' %}">Sign in to take the exam</a>{% endif %}
+{% endblock %}</main></html>
